@@ -24,4 +24,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "ComposeRoadmap"
 include(":app")
- 
+include(":kotlin-practice")
