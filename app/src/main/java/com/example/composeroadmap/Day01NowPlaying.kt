@@ -1,7 +1,10 @@
 package com.example.composeroadmap
 
 import android.content.res.Configuration
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,26 +15,41 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.composeroadmap.ui.theme.ComposeRoadmapTheme
+import com.example.composeroadmap.ui.theme.Track
+import com.example.composeroadmap.ui.theme.sampleTrack
+import com.example.composeroadmap.ui.theme.toTimeString
 
 /*
 ┌──────────────────────────────────────┐
@@ -46,28 +64,8 @@ import androidx.compose.ui.unit.dp
 │      ⏮        ⏯ (big)       ⏭        │
 └──────────────────────────────────────┘
 */
-class NowPlayingCard {
-}
 
-data class Track(
-    val title: String,
-    val artist: String,
-    val album: String,
-    val durationSec: Int
-)
 
-val sampleTrack = Track(
-    title = "Midnight City",
-    artist = "M83",
-    album = "Hurry Up, We're Dreaming",
-    durationSec = 243
-)
-
-fun formatTime(totalSec: Int): String {
-    val minutes = totalSec / 60
-    val seconds = totalSec % 60
-    return "$minutes:${seconds.toString().padStart(2, '0')}"
-}
 
 @Composable
 fun AlbumArt(modifier: Modifier = Modifier) {
@@ -126,8 +124,8 @@ fun ProgressRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Text(formatTime(currentSec), style = MaterialTheme.typography.labelSmall)
-            Text(formatTime(totalSec), style = MaterialTheme.typography.labelSmall)
+            Text(currentSec.toTimeString(), style = MaterialTheme.typography.labelSmall)
+            Text(totalSec.toTimeString(), style = MaterialTheme.typography.labelSmall)
         }
     }
 }
@@ -178,7 +176,7 @@ fun NowPlayingCard(track: Track, modifier: Modifier = Modifier) {
 @Preview(showBackground = true)
 @Composable
 private fun NowPlayingCardPreview() {
-    _root_ide_package_.com.example.composeroadmap.ui.theme.ComposeRoadmapTheme {
+    ComposeRoadmapTheme {
         NowPlayingCard(
             sampleTrack,
             Modifier.padding(16.dp)
@@ -189,7 +187,7 @@ private fun NowPlayingCardPreview() {
 @Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun NowPlayingCardDarkPreview() {
-    _root_ide_package_.com.example.composeroadmap.ui.theme.ComposeRoadmapTheme {
+    ComposeRoadmapTheme {
         NowPlayingCard(
             sampleTrack,
             Modifier.padding(16.dp)
@@ -200,13 +198,13 @@ private fun NowPlayingCardDarkPreview() {
 @Preview(showBackground = true)
 @Composable
 private fun PlayerControlsPreview() {
-    _root_ide_package_.com.example.composeroadmap.ui.theme.ComposeRoadmapTheme { PlayerControls() }
+    ComposeRoadmapTheme { PlayerControls() }
 }
 
 @Preview(showBackground = true)
 @Composable
 private fun ProgressRowPreview() {
-    _root_ide_package_.com.example.composeroadmap.ui.theme.ComposeRoadmapTheme {
+    ComposeRoadmapTheme {
         ProgressRow(
             currentSec = 84,
             totalSec = 243,
@@ -218,7 +216,7 @@ private fun ProgressRowPreview() {
 @Preview(showBackground = true)
 @Composable
 private fun TrackInfoPreview() {
-    _root_ide_package_.com.example.composeroadmap.ui.theme.ComposeRoadmapTheme {
+    ComposeRoadmapTheme {
         TrackInfo(
             sampleTrack
         )
@@ -228,6 +226,236 @@ private fun TrackInfoPreview() {
 @Preview(showBackground = true)
 @Composable
 private fun AlbumArtPreview() {
-    _root_ide_package_.com.example.composeroadmap.ui.theme.ComposeRoadmapTheme { AlbumArt() }
+    ComposeRoadmapTheme { AlbumArt() }
 }
 
+// ---- Day 1 playground ----
+
+
+@Preview(showBackground = true)
+@Composable
+fun BoxDemo() {
+    Box {
+        Text("Bottom layer, big", fontSize = 32.sp)
+        Text("Top layer")
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun ArrangementRowDemo() {
+    val box = @Composable { Box(Modifier
+        .size(40.dp)
+        .background(Color.Blue)) }
+
+    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Text("Start (default)")
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .background(Color.LightGray),
+            horizontalArrangement = Arrangement.Start
+        ) { box(); box(); box() }
+
+        Text("Center")
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .background(Color.LightGray),
+            horizontalArrangement = Arrangement.Center
+        ) { box(); box(); box() }
+
+        Text("End")
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .background(Color.LightGray),
+            horizontalArrangement = Arrangement.End
+        ) { box(); box(); box() }
+
+        Text("SpaceBetween")
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .background(Color.LightGray),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) { box(); box(); box() }
+
+        Text("SpaceAround")
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .background(Color.LightGray),
+            horizontalArrangement = Arrangement.SpaceAround
+        ) { box(); box(); box() }
+
+        Text("SpaceEvenly")
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .background(Color.LightGray),
+            horizontalArrangement = Arrangement.SpaceEvenly
+        ) { box(); box(); box() }
+
+        Text("spacedBy(16.dp)")
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .background(Color.LightGray),
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
+        ) { box(); box(); box() }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun AlignmentRowDemo() {
+    @Composable
+    fun Items() {
+        Box(Modifier
+            .size(30.dp)
+            .background(Color.Red))
+        Box(Modifier
+            .size(60.dp)
+            .background(Color.Green))
+        Box(Modifier
+            .size(90.dp)
+            .background(Color.Blue))
+    }
+
+    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Text("Top (default)")
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .height(120.dp)
+                .background(Color.LightGray),
+            verticalAlignment = Alignment.Top
+        ) { Items() }
+
+        Text("CenterVertically")
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .height(120.dp)
+                .background(Color.LightGray),
+            verticalAlignment = Alignment.CenterVertically
+        ) { Items() }
+
+        Text("Bottom")
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .height(120.dp)
+                .background(Color.LightGray),
+            verticalAlignment = Alignment.Bottom
+        ) { Items() }
+    }
+
+}
+
+@Preview(showBackground = true)
+@Composable
+fun ModifierOrderDemo() {
+    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Text("A: padding, then background",
+            Modifier.padding(16.dp).background(Color.Yellow))
+        Text("B: background, then padding",
+            Modifier.background(Color.Yellow).padding(16.dp))
+        Text("C: clickable, then padding",
+            Modifier.clickable { }.padding(16.dp))
+        Text("D: padding, then clickable",
+            Modifier.padding(16.dp).clickable { })
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun LayersDemo() {
+    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
+
+        // Red line, then 16dp gap, then blue line around the text
+        Text(
+            "Text",
+            Modifier
+                .border(2.dp, Color.Red)
+                .padding(16.dp)
+                .border(2.dp, Color.Blue)
+                .padding(16.dp)
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun TextDemo() {
+    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("Plain text")
+
+        Text("Big and bold", fontSize = 28.sp, fontWeight = FontWeight.Bold)
+
+        Text("Colored", color = Color.Red)
+
+        // Best practice: use theme styles
+        Text("Headline", style = MaterialTheme.typography.headlineMedium)
+        Text("Body", style = MaterialTheme.typography.bodyMedium)
+
+        // Long text control
+        Text(
+            "This is a very long song title that will not fit on one line at all, do u get it",
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun ButtonDemo() {
+    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Button(onClick = { }) { Text("Filled") }
+        OutlinedButton(onClick = { }) { Text("Outlined") }
+        TextButton(onClick = { }) { Text("Text only") }
+
+        Button(onClick = { }) {
+            Icon(Icons.Default.PlayArrow, contentDescription = null)
+            Spacer(Modifier.width(8.dp))
+            Text("Play")
+        }
+
+        IconButton(onClick = { }) {
+            Icon(Icons.Default.SkipNext, contentDescription = "Next")
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun ImageDemo() {
+    Image(
+        painter = painterResource(R.drawable.ic_launcher_foreground),
+        contentDescription = "App icon",
+        modifier = Modifier
+            .size(100.dp)
+            .clip(CircleShape)
+            .background(Color.LightGray),
+        contentScale = ContentScale.Crop
+    )
+}
+
+@Preview(showBackground = true)
+@Composable
+fun CardDemo() {
+    Card(
+        modifier = Modifier.padding(16.dp).fillMaxWidth(),
+        elevation = CardDefaults.cardElevation(4.dp)
+    ) {
+        Column(Modifier.padding(16.dp)) {
+            Text("Midnight City", style = MaterialTheme.typography.titleMedium)
+            Spacer(Modifier.height(4.dp))
+            HorizontalDivider()
+            Spacer(Modifier.height(4.dp))
+            Text("M83", style = MaterialTheme.typography.bodyMedium)
+        }
+    }
+}

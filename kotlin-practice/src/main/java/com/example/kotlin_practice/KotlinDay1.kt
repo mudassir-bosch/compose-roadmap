@@ -167,10 +167,5 @@ Given val songs = listOf("Intro", "Midnight City", "Outro"), use filter to keep 
 
 }
 
-fun formatTime(totalSec: Int): String {
-    val minutes = totalSec / 60
-    val seconds = totalSec % 60
-    return "$minutes:${seconds.toString().padStart(2, '0')}"
-}
 
 
