@@ -71,6 +71,7 @@ fun setAndMap() {
 
 fun forEachMapFilter() {
     val numbers = listOf(1, 2, 3, 4)
+    println(numbers.forEach { println(it) })
     numbers.forEach { println(it * 10) }
     println(numbers.map { it * 10 })
     println(numbers.filter { it % 2 == 0 })

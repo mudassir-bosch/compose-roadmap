@@ -924,3 +924,428 @@ The most important questions while reading a chain are:
 2. What is the current type?
 3. Does this operation filter, transform, sort, group, calculate, or perform a side effect?
 4. What value is passed to the next operation?
+
+## 24. Classes and objects
+
+A class is a blueprint. It describes what an object has (properties) and what it can do (functions).
+
+```kotlin
+class Players {
+    var volume = 50
+    var title = "None"
+
+    fun describe() {
+        println("Playing $title at volume $volume")
+    }
+}
+```
+
+Create an object, also called an instance, by calling the class:
+
+```kotlin
+val player = Players()
+player.describe()
+
+player.title = "Intro"
+player.volume = 80
+player.describe()
+```
+
+Execution:
+
+1. `Players()` creates a new `Players` object.
+2. Its properties start with their initial values: `volume` is 50 and `title` is `"None"`.
+3. `describe()` reads the current properties and prints them.
+4. Assignments change the mutable `var` properties.
+5. Calling `describe()` again prints the updated values.
+
+Output:
+
+```text
+Playing None at volume 50
+Playing Intro at volume 80
+```
+
+Each call to `Players()` creates a separate object with its own property values.
+
+## 25. Primary constructors and properties
+
+Properties can be declared directly in a class constructor:
+
+```kotlin
+class Song(val title: String, val artist: String) {
+    fun label() = "$title - $artist"
+}
+```
+
+This creates a `Song` with two read-only properties:
+
+```kotlin
+val song = Song("Intro", "The xx")
+println(song.title)
+println(song.label())
+```
+
+The constructor parameters become properties because they have `val` or `var`:
+
+```kotlin
+class PracticeSong(
+    val title: String,
+    var playCount: Int = 0
+)
+```
+
+`title` cannot be reassigned, but `playCount` can:
+
+```kotlin
+val song = PracticeSong("Intro")
+song.playCount++
+```
+
+The default value means `PracticeSong("Intro")` automatically starts with a play count of zero.
+
+## 26. Regular class versus data class
+
+These two classes contain similar data:
+
+```kotlin
+class Song1(val title: String, val artist: String)
+data class Song2(val title: String, val artist: String)
+```
+
+A regular class does not automatically create a useful text representation or value-based equality. Printing it may produce something like:
+
+```text
+Song1@1b6d3586
+```
+
+Two regular objects with the same property values are still different object instances:
+
+```kotlin
+val a1 = Song1("Intro", "The xx")
+val a2 = Song1("Intro", "The xx")
+println(a1 == a2)  // false
+```
+
+A `data class` is designed to hold data. Kotlin generates useful `toString()`, `equals()`, `hashCode()`, and `copy()` functions:
+
+```kotlin
+val b1 = Song2("Intro", "The xx")
+val b2 = Song2("Intro", "The xx")
+println(b1)        // Song2(title=Intro, artist=The xx)
+println(b1 == b2)  // true
+```
+
+Data-class equality compares the property values instead of only comparing object identity.
+
+### `copy()` on a data class
+
+```kotlin
+val original = Song2("Intro", "The xx")
+val changed = original.copy(title = "Islands")
+```
+
+`copy()` creates a new object while keeping the original unchanged:
+
+```text
+original -> Song2(title=Intro, artist=The xx)
+changed  -> Song2(title=Islands, artist=The xx)
+```
+
+Use a data class when the main purpose of the type is to represent data.
+
+## 27. Interfaces
+
+An interface is a contract. It declares what implementing classes must provide, but it does not require every class to implement the behavior in the same way.
+
+```kotlin
+interface Playable {
+    val name: String
+    fun play()
+}
+```
+
+A class implements an interface with `:` and must use `override`:
+
+```kotlin
+class LocalPlayer : Playable {
+    override val name = "Local"
+    override fun play() = println("$name: playing from storage")
+}
+```
+
+Another class can implement the same contract differently:
+
+```kotlin
+class StreamPlayer : Playable {
+    override val name = "Stream"
+    override fun play() = println("$name: streaming from internet")
+}
+```
+
+Because both classes are `Playable`, one function can accept either one:
+
+```kotlin
+fun startMusic(player: Playable) {
+    player.play()
+}
+
+startMusic(LocalPlayer())
+startMusic(StreamPlayer())
+```
+
+The function depends on the interface, not on a specific implementation. The correct overridden `play()` function is chosen at runtime. This allows different implementations to be used through the same type.
+
+### Interface example with shapes
+
+```kotlin
+interface Shape {
+    fun area(): Int
+}
+
+class Square(private val side: Int) : Shape {
+    override fun area() = side * side
+}
+
+class Rect(private val width: Int, private val height: Int) : Shape {
+    override fun area() = width * height
+}
+```
+
+Both shapes satisfy the `Shape` contract, so this function can accept either:
+
+```kotlin
+fun printArea(shape: Shape) {
+    println("Area is ${shape.area()}")
+}
+```
+
+`private` means the property can be used inside its class but cannot be accessed directly from outside:
+
+```kotlin
+printArea(Square(5))  // Area is 25
+printArea(Rect(5, 10)) // Area is 50
+```
+
+## 28. Singleton objects
+
+An `object` declaration creates exactly one instance automatically:
+
+```kotlin
+object Logger {
+    fun log(message: String) = println("LOG: $message")
+}
+```
+
+There is no need to write `Logger()`:
+
+```kotlin
+Logger.log("App started")
+```
+
+Every caller uses the same `Logger` object. This is useful for shared functionality or shared application state:
+
+```kotlin
+object PlayStats {
+    var totalPlays = 0
+
+    fun record() {
+        totalPlays++
+    }
+}
+
+PlayStats.record()
+PlayStats.record()
+println(PlayStats.totalPlays)  // 2
+```
+
+`object` is different from a normal class:
+
+- A class can create many instances.
+- An object declaration has one instance.
+- A normal class is created with `ClassName()`.
+- An object is accessed directly with `ObjectName`.
+
+## 29. Constants with `const val`
+
+The practice example contains:
+
+```kotlin
+object PracticeAppInfo {
+    const val name = "Music Player"
+
+    fun version(): String = "1.0"
+}
+```
+
+`const val` is a compile-time constant. It must be a top-level property or a property inside an `object`/`companion object`, and its value must be known at compile time.
+
+Use it for fixed values such as names, keys, or configuration constants:
+
+```kotlin
+println(PracticeAppInfo.name)
+```
+
+`const val` is not used for values calculated at runtime, such as the result of a function.
+
+## 30. Enums
+
+An enum is a fixed set of named choices:
+
+```kotlin
+enum class RepeatMode {
+    OFF, ONE, ALL
+}
+```
+
+The variable can contain only one of the declared values:
+
+```kotlin
+var mode = RepeatMode.OFF
+mode = RepeatMode.ALL
+```
+
+This would be invalid because the value was not declared:
+
+```kotlin
+// mode = RepeatMode.SOMETHING
+```
+
+Enums work well with `when`:
+
+```kotlin
+fun label(mode: RepeatMode): String = when (mode) {
+    RepeatMode.OFF -> "Repeat off"
+    RepeatMode.ONE -> "Repeat one song"
+    RepeatMode.ALL -> "Repeat all songs"
+}
+```
+
+Because all enum values are listed, Kotlin can check that the `when` handles every case.
+
+### `entries` and `ordinal`
+
+The practice extension moves to the next enum value:
+
+```kotlin
+fun PracticeRepeatMode.next(): PracticeRepeatMode {
+    val modes = PracticeRepeatMode.entries
+    return modes[(ordinal + 1) % modes.size]
+}
+```
+
+- `entries` contains all enum values in declaration order: `[OFF, ONE, ALL]`.
+- `ordinal` is the current value's zero-based position.
+- `% modes.size` wraps the result back to the beginning.
+
+For `ALL`, the ordinal is 2:
+
+```text
+(2 + 1) % 3 = 0
+```
+
+So the next value after `ALL` is `OFF`.
+
+## 31. Sealed interfaces and sealed classes
+
+A sealed type represents a fixed set of possible kinds. It is useful when a value can have different states and each state may carry different data.
+
+```kotlin
+sealed interface LoadState
+
+class Loading : LoadState
+class Success(val songs: List<String>) : LoadState
+class Error(val message: String) : LoadState
+```
+
+The possible states are:
+
+- `Loading`, with no extra data.
+- `Success`, carrying a list of songs.
+- `Error`, carrying an error message.
+
+Handle the states with type checks:
+
+```kotlin
+fun describe(state: LoadState): String {
+    return when (state) {
+        is Loading -> "Loading..."
+        is Success -> "Got ${state.songs.size} songs"
+        is Error -> "Failed: ${state.message}"
+    }
+}
+```
+
+`is` checks which implementation the object has. After `is Success`, Kotlin smart-casts `state` to `Success`, so `state.songs` is available.
+
+Unlike a simple enum, sealed subclasses can carry different data. Unlike an open interface, the set of known cases is restricted, allowing Kotlin to verify an exhaustive `when`.
+
+Example results:
+
+```kotlin
+describe(Loading())                         // Loading...
+describe(Success(listOf("Intro", "Outro"))) // Got 2 songs
+describe(Error("No internet"))              // Failed: No internet
+```
+
+## 32. Generics
+
+A generic type uses a type parameter as a placeholder. The same class or function can then work with different types while preserving type safety.
+
+```kotlin
+class Box<T>(val item: T)
+```
+
+`T` is replaced by the actual type when an object is created:
+
+```kotlin
+val numberBox = Box(5)       // Box<Int>
+val textBox = Box("Intro")   // Box<String>
+```
+
+Kotlin knows the type of each item:
+
+```kotlin
+println(numberBox.item + 1)       // 6
+println(textBox.item.uppercase())  // INTRO
+```
+
+A generic function can work with lists of any type:
+
+```kotlin
+fun <T> firstOrDefault(list: List<T>, default: T): T {
+    return if (list.isEmpty()) default else list[0]
+}
+```
+
+The `<T>` before the function name declares the type parameter. The same `T` is used for the list elements, the default value, and the return value, so all three have a compatible type:
+
+```kotlin
+firstOrDefault(listOf(1, 2), 0)             // 1
+firstOrDefault(emptyList<String>(), "none") // none
+```
+
+Generics prevent unsafe mixing of unrelated types while avoiding duplicate implementations for `Int`, `String`, and other types.
+
+## 33. Day 3 design summary
+
+The concepts in `KotlinDay3.kt` solve different design problems:
+
+| Concept | Main purpose |
+|---|---|
+| Class | Create objects with properties and behavior |
+| Data class | Represent data with value-based equality and `copy()` |
+| Interface | Define a contract with multiple implementations |
+| `object` | Create one shared singleton instance |
+| `enum class` | Represent a small fixed list of choices |
+| Sealed type | Represent a fixed set of states with different data |
+| Generic `<T>` | Reuse code safely with many types |
+
+When reading object-oriented Kotlin, ask:
+
+1. What data does this type hold?
+2. What behavior does this type provide?
+3. Is this a normal class, a data class, or a singleton object?
+4. Does it implement a contract through an interface?
+5. Is the set of possible values best represented by an enum or a sealed type?
+6. Can a generic type make this code reusable without losing type safety?
